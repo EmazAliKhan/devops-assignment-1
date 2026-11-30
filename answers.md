@@ -465,11 +465,60 @@ Explanation:
 I kept both greetings on separate lines and removed all three conflict markers, then `git add` told Git the conflict is resolved and `git commit` finished the merge.
 
 ### Part 4, Task 3
+Commands (run in the partner fork folder):
+```bash
+git clone git@github.com:EmazAliKhan/devops-assignment-1-sumaikasif.git sumaikasif-fork
+cd sumaikasif-fork
+git checkout -b add-emaz-tip
+mkdir -p tips
+nano tips/emaz.md
+git add tips/emaz.md
+git commit -m "Add Emaz's DevOps tip"
+git push -u origin add-emaz-tip
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ cd ~
+emaz@Asus:~$ git clone git@github.com:EmazAliKhan/devops-assignment-1-sumaikasif.git sumaikasif-fork
+Cloning into 'sumaikasif-fork'...
+remote: Enumerating objects: 14, done.
+remote: Counting objects: 100% (14/14), done.
+remote: Compressing objects: 100% (8/8), done.
+remote: Total 14 (delta 3), reused 13 (delta 2), pack-reused 0 (from 0)
+Receiving objects: 100% (14/14), done.
+Resolving deltas: 100% (3/3), done.
+emaz@Asus:~$ cd sumaikasif-fork
+emaz@Asus:~/sumaikasif-fork$ git checkout -b add-emaz-tip
+Switched to a new branch 'add-emaz-tip'
+emaz@Asus:~/sumaikasif-fork$ mkdir -p tips
+emaz@Asus:~/sumaikasif-fork$ nano tips/emaz.md
+emaz@Asus:~/sumaikasif-fork$ git add tips/emaz.md
+emaz@Asus:~/sumaikasif-fork$ git commit -m "Add Emaz's DevOps tip"
+[add-emaz-tip 47d2411] Add Emaz's DevOps tip
+ 1 file changed, 3 insertions(+)
+ create mode 100644 tips/emaz.md
+emaz@Asus:~/sumaikasif-fork$ git push -u origin add-emaz-tip
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (4/4), 432 bytes | 432.00 KiB/s, done.
+Total 4 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1/1), completed with 1 local object.
+remote:
+remote: Create a pull request for 'add-emaz-tip' on GitHub by visiting:
+remote:      https://github.com/EmazAliKhan/devops-assignment-1-sumaikasif/pull/new/add-emaz-tip
+remote:
+To github.com:EmazAliKhan/devops-assignment-1-sumaikasif.git
+ * [new branch]      add-emaz-tip -> add-emaz-tip
+branch 'add-emaz-tip' set up to track 'origin/add-emaz-tip'.
+
+```
 PR links:
 - My PR to partner (sumaikasif): https://github.com/sumaikasif/devops-assignment-1/pull/1
 - Partner's PR to me: https://github.com/EmazAliKhan/devops-assignment-1/pull/3
 Explanation:
-I forked sumaikasif's repository (renamed my fork to `devops-assignment-1-sumaikasif` because I already had a repo with the original name), cloned it locally, created the branch `add-emaz-tip`, added `tips/emaz.md` with three lines of DevOps advice, committed, and pushed the branch. I then opened a pull request to sumaikasif's main branch with the title "Add Emaz's DevOps tip" and a clear description. I will review sumaikasif's pull request to my repository once it is opened: leave two comments (one on a specific line), approve, and merge.
+I forked sumaikasif's repository, cloned it locally, created the branch `add-emaz-tip`, added `tips/emaz.md` with three lines of DevOps advice using nano, committed, and pushed the branch. I opened a pull request to sumaikasif's main branch. I also reviewed sumaikasif's pull request to my repository: I left two comments, approved the changes, and merged it.
 
 ### Part 4, Task 4
 Commands:
