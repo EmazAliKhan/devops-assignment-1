@@ -696,3 +696,201 @@ Explanation:
 I used `ssh localhost` as the solo fallback because a physical partner machine was not available. I generated a key pair and installed the public key on the local machine with `ssh-copy-id`, allowing me to log in and copy files without a password. The private key (`id_ed25519`) must stay secret on my machine; if it is shared, anyone who has it can log in as me to every machine where my public key is installed. The public key is safe to copy around.
 
 ---
+
+
+## Part 6: Bash scripting and cron
+
+### Part 6, Task 1
+Script `scripts/sys_report.sh`:
+```bash
+#!/bin/bash
+HOST=$(hostname)
+DATE=$(date +%Y-%m-%d)
+USER_NAME=$(whoami)
+echo "Hostname: $HOST"
+echo "Date: $DATE"
+echo "User: $USER_NAME"
+df -h /
+```
+Run:
+```bash
+chmod +x scripts/sys_report.sh
+./scripts/sys_report.sh
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ nano scripts/sys_report.sh
+emaz@Asus:~/devops-assignment-1$ chmod +x scripts/sys_report.sh
+emaz@Asus:~/devops-assignment-1$ ./scripts/sys_report.sh
+Hostname: Asus
+Date: 2026-11-30
+User: emaz
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  1.9G  954G   1% /
+emaz@Asus:~/devops-assignment-1$
+
+```
+Explanation:
+`$(...)` is command substitution: it runs the command and stores its output in the variable. `hostname` gives the machine name, `date +%Y-%m-%d` gives today in YYYY-MM-DD, `whoami` gives the user, and `df -h /` shows disk usage of the root filesystem in human-readable form.
+
+### Part 6, Task 2
+Script `scripts/backup_linux.sh`:
+```bash
+#!/bin/bash
+SRC="$HOME/assignment/linux"
+DEST="$HOME/assignment/backups"
+TS=$(date +%Y-%m-%d-%H%M)
+if [ ! -d "$SRC" ]; then
+  echo "ERROR: source $SRC does not exist" >&2
+  exit 1
+fi
+mkdir -p "$DEST"
+tar -czf "$DEST/linux-$TS.tar.gz" -C "$HOME/assignment" linux
+echo "Backup created: $DEST/linux-$TS.tar.gz"
+```
+Run normally:
+```bash
+chmod +x scripts/backup_linux.sh
+./scripts/backup_linux.sh
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ nano scripts/backup_linux.sh
+emaz@Asus:~/devops-assignment-1$ chmod +x scripts/backup_linux.sh
+emaz@Asus:~/devops-assignment-1$ ./scripts/backup_linux.sh
+Backup created: /home/emaz/assignment/backups/linux-2026-11-30-1848.tar.gz
+emaz@Asus:~/devops-assignment-1$
+
+```
+Run with missing source:
+```bash
+mv ~/assignment/linux ~/assignment/linux_renamed
+./scripts/backup_linux.sh
+echo $?
+mv ~/assignment/linux_renamed ~/assignment/linux
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ mv ~/assignment/linux ~/assignment/linux_renamed
+emaz@Asus:~/devops-assignment-1$ ./scripts/backup_linux.sh
+ERROR: source /home/emaz/assignment/linux does not exist
+emaz@Asus:~/devops-assignment-1$ echo $?
+1
+emaz@Asus:~/devops-assignment-1$ mv ~/assignment/linux_renamed ~/assignment/linux
+emaz@Asus:~/devops-assignment-1$
+
+```
+Explanation:
+The script first checks whether the source folder exists. If not, it prints an error to stderr and exits with code 1, so any program or cron job that runs it knows it failed. `mkdir -p` creates the backup folder if missing, and `tar -czf` makes the compressed archive with the timestamp in the name.
+
+### Part 6, Task 3
+Script `scripts/site_check.sh`:
+```bash
+#!/bin/bash
+URL="http://localhost"
+CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+if [ "$CODE" = "200" ]; then
+  echo "OK"
+else
+  echo "FAIL $CODE"
+  exit 1
+fi
+```
+Run with server up:
+```bash
+sudo systemctl start apache2
+./scripts/site_check.sh
+echo $?
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ sudo systemctl start apache2
+emaz@Asus:~/devops-assignment-1$ ./scripts/site_check.sh
+OK
+emaz@Asus:~/devops-assignment-1$ echo $?
+0
+
+```
+Run with server down:
+```bash
+sudo systemctl stop apache2
+./scripts/site_check.sh
+echo $?
+sudo systemctl start apache2
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ sudo systemctl start apache2
+./scripts/site_check.sh
+FAIL 000
+emaz@Asus:~/devops-assignment-1$ echo $?
+1
+emaz@Asus:~/devops-assignment-1$ sudo systemctl start apache2
+
+```
+Explanation:
+`curl -s -o /dev/null -w "%{http_code}"` fetches the page quietly, throws the body away, and prints only the HTTP status code. If it is 200 the site is healthy and the script exits 0; otherwise it prints FAIL with the code and exits 1.
+
+### Part 6, Task 4
+Commands:
+```bash
+crontab -e
+```
+Line added (absolute paths):
+```
+*/2 * * * * /home/emaz/devops-assignment-1/scripts/site_check.sh >> /home/emaz/assignment/cron.log 2>&1
+```
+Wait at least 5 minutes with WSL open, then:
+```bash
+crontab -l
+tail ~/assignment/cron.log
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ crontab -e
+no crontab for emaz - using an empty one
+Select an editor.  To change later, run select-editor again.
+  1. /bin/nano        <---- easiest
+  2. /usr/bin/vim.basic
+  3. /usr/bin/vim.tiny
+  4. /bin/ed
+
+Choose 1-4 [1]: 1
+crontab: installing new crontab
+emaz@Asus:~/devops-assignment-1$ crontab -l
+# Edit this file to introduce tasks to be run by cron.
+#
+# Each task to run has to be defined through a single line
+# indicating with different fields when the task will be run
+# and what command to run for the task
+#
+# To define the time you can provide concrete values for
+# minute (m), hour (h), day of month (dom), month (mon),
+# and day of week (dow) or use '*' in these fields (for 'any').
+#
+# Notice that tasks will be started based on the cron's system
+# daemon's notion of time and timezones.
+#
+# Output of the crontab jobs (including errors) is sent through
+# email to the user the crontab file belongs to (unless redirected).
+#
+# For example, you can run a backup of all your user accounts
+# at 5 a.m every week with:
+# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/
+#
+# For more information see the manual pages of crontab(5) and cron(8)
+#
+# m h  dom mon dow   command
+*/2 * * * * /home/emaz/devops-assignment-1/scripts/site_check.sh >> /home/emaz/assignment/cron.log 2>&1
+emaz@Asus:~/devops-assignment-1$
+emaz@Asus:~/devops-assignment-1$ tail ~/assignment/cron.log
+OK
+
+```
+Explanation:
+`*/2 * * * *` means every 2 minutes. `>>` appends output, and `2>&1` sends error output to the same file, so the log has everything. I used absolute paths because cron runs with a minimal environment and may not find scripts by relative path.
+Time fields (written, not installed):
+- (a) every day at 14:30 → `30 14 * * *`
+- (b) every Monday to Friday at 06:00 → `0 6 * * 1-5`
+
+---
