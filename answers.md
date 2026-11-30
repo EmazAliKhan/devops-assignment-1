@@ -5,9 +5,8 @@ Roll number: 65566
 Section: 120823
 Repository: https://github.com/EmazAliKhan/devops-assignment-1
 PR (mine -> partner): https://github.com/sumaikasif/devops-assignment-1/pull/1
-PR (partner -> mine): 
-Partner: 
-
+PR (partner -> mine): https://github.com/EmazAliKhan/devops-assignment-1/pull/3
+Partner: sumaikasif
 ---
 
 ## Part 1: DevOps concepts
