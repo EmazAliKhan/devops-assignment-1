@@ -1,0 +1,3 @@
+- Commit small changes frequently and write clear, meaningful commit messages.
+- Automate testing and deployment to catch errors early and save time.
+- Communicate openly with your team and learn from mistakes without blaming anyone.
