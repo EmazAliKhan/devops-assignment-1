@@ -556,3 +556,143 @@ Explanation:
 The commit message contains `Closes #1`, so when the commit reached `main` on GitHub, the issue was closed automatically by GitHub's keyword linking. The issue `Add Part 6 notes` had the `documentation` label as the task asked.
 
 ---
+
+
+## Part 5: Services, environment variables and SSH
+
+### Part 5, Task 1
+Commands:
+```bash
+sudo systemctl status apache2
+sudo systemctl stop apache2
+systemctl is-active apache2
+sudo systemctl start apache2
+sudo systemctl enable apache2
+systemctl is-enabled apache2
+journalctl -u apache2 --since today
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ sudo systemctl stop apache2
+emaz@Asus:~/devops-assignment-1$ sudo systemctl is-active apache2
+inactive
+emaz@Asus:~/devops-assignment-1$ sudo systemctl start apache2
+emaz@Asus:~/devops-assignment-1$ sudo systemctl enable apache2
+Synchronizing state of apache2.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable apache2
+emaz@Asus:~/devops-assignment-1$ systemctl is-enabled apache2
+enabled
+emaz@Asus:~/devops-assignment-1$ journalctl -u apache2 --since today
+Nov 30 18:31:45 Asus systemd[1]: Starting apache2.service - The Apache HTTP Server...
+Nov 30 18:31:45 Asus systemd[1]: Started apache2.service - The Apache HTTP Server.
+Nov 30 18:32:29 Asus systemd[1]: Stopping apache2.service - The Apache HTTP Server...
+Nov 30 18:32:29 Asus systemd[1]: apache2.service: Deactivated successfully.
+Nov 30 18:32:29 Asus systemd[1]: Stopped apache2.service - The Apache HTTP Server.
+Nov 30 18:32:40 Asus systemd[1]: Starting apache2.service - The Apache HTTP Server...
+Nov 30 18:32:40 Asus systemd[1]: Started apache2.service - The Apache HTTP Server.
+emaz@Asus:~/devops-assignment-1$
+
+```
+Screenshot: ![Part 5 Task 1](screenshots/p5t1.png)
+
+Explanation:
+`systemctl start` runs the service right now, in this boot. `systemctl enable` does not start it now; it only tells systemd to start it automatically on every boot. So `start` is about the present moment, `enable` is about the future.
+
+### Part 5, Task 2
+Commands:
+```bash
+export APP_ENV=staging
+echo $APP_ENV
+printenv APP_ENV
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ export APP_ENV=staging
+emaz@Asus:~/devops-assignment-1$ echo $APP_ENV
+staging
+emaz@Asus:~/devops-assignment-1$ printenv APP_ENV
+staging
+
+```
+New terminal check:
+```bash
+echo $APP_ENV
+```
+Output:
+```
+emaz@Asus:~$ echo $APP_ENV
+
+emaz@Asus:~$
+
+```
+Explanation:
+`export` only sets the variable in the current shell session. A new terminal starts a fresh session, so `APP_ENV` is empty there. To make it permanent, add `export APP_ENV=staging` to `~/.bashrc`.
+
+### Part 5, Task 3
+Commands:
+```bash
+sudo systemctl start ssh
+ssh-copy-id localhost
+ssh localhost
+whoami
+exit
+echo "Hello from Emaz" > hello-from-emaz.txt
+scp hello-from-emaz.txt localhost:~/
+ssh localhost 'cat ~/.ssh/authorized_keys'
+```
+Output:
+```
+emaz@Asus:~/devops-assignment-1$ sudo systemctl start ssh
+emaz@Asus:~/devops-assignment-1$ ssh-copy-id localhost
+/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/emaz/.ssh/id_ed25519.pub"
+The authenticity of host 'localhost (127.0.0.1)' can't be established.
+ED25519 key fingerprint is: SHA256:liACCOjo5KgbpXxAv+rBb2Q84THhOloX9HshKqCIoK0
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
+/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
+emaz@localhost's password:
+
+Number of key(s) added: 1
+
+Now try logging into the machine, with: "ssh 'localhost'"
+and check to make sure that only the key(s) you wanted were added.
+
+emaz@Asus:~/devops-assignment-1$ ssh localhost
+Welcome to Ubuntu 26.04.1 LTS (GNU/Linux 6.18.58.1-microsoft-standard-WSL2 x86_64)
+
+ * Documentation:  https://docs.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Mon Nov 30 18:39:28 PKT 2026
+
+  System load:  0.13                Processes:             41
+  Usage of /:   0.2% of 1006.85GB   Users logged in:       1
+  Memory usage: 6%                  IPv4 address for eth0: 192.168.100.10
+  Swap usage:   0%
+
+  => /usr/src/linux-headers-6.18.58.1-microsoft-standard-WSL2 is using 100.0%
+     of 96MB
+
+ * Canonical Workshop gives developers fast, composable, reproducible, and
+   secure developer environments that are perfect for agentic workflows.
+
+   https://ubuntu.com/workshop
+emaz@Asus:~$ whoami
+emaz
+emaz@Asus:~$ exit
+logout
+Connection to localhost closed.
+emaz@Asus:~/devops-assignment-1$ echo "Hello from Emaz" > hello-from-emaz.txt
+emaz@Asus:~/devops-assignment-1$ scp hello-from-emaz.txt localhost:~/
+hello-from-emaz.txt                                                                   100%   16    23.0KB/s   00:00
+emaz@Asus:~/devops-assignment-1$ ssh localhost 'cat ~/.ssh/authorized_keys'
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExigANjMMWGsNxjSBctejG80eWHS8Wj6ufZjd5nLL4y emaz.kiet26@gmail.com
+emaz@Asus:~/devops-assignment-1$
+
+```
+Explanation:
+I used `ssh localhost` as the solo fallback because a physical partner machine was not available. I generated a key pair and installed the public key on the local machine with `ssh-copy-id`, allowing me to log in and copy files without a password. The private key (`id_ed25519`) must stay secret on my machine; if it is shared, anyone who has it can log in as me to every machine where my public key is installed. The public key is safe to copy around.
+
+---
