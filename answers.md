@@ -468,7 +468,7 @@ I kept both greetings on separate lines and removed all three conflict markers, 
 ### Part 4, Task 3
 PR links:
 - My PR to partner (sumaikasif): https://github.com/sumaikasif/devops-assignment-1/pull/1
-- Partner's PR to me:
+- Partner's PR to me: https://github.com/EmazAliKhan/devops-assignment-1/pull/3
 Explanation:
 I forked sumaikasif's repository (renamed my fork to `devops-assignment-1-sumaikasif` because I already had a repo with the original name), cloned it locally, created the branch `add-emaz-tip`, added `tips/emaz.md` with three lines of DevOps advice, committed, and pushed the branch. I then opened a pull request to sumaikasif's main branch with the title "Add Emaz's DevOps tip" and a clear description. I will review sumaikasif's pull request to my repository once it is opened: leave two comments (one on a specific line), approve, and merge.
 
